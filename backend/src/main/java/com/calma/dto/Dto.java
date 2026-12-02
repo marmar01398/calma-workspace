@@ -5,4 +5,12 @@ import jakarta.validation.constraints.*;
 import java.time.*;
 
 public class Dto {
+    public record Inscription(@NotBlank String nom, @Email @NotBlank String email,
+                              @NotBlank @Size(min = 8) String motDePasse, @NotNull Profil profil) {}
+
+    public record UtilisateurVue(Long id, String nom, String email, Role role, Profil profil) {
+        public static UtilisateurVue de(Utilisateur u) {
+            return new UtilisateurVue(u.getId(), u.getNom(), u.getEmail(), u.getRole(), u.getProfil());
+        }
+    }
 }
