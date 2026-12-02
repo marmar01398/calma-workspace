@@ -49,4 +49,11 @@ public class AuthService {
         u.setProfil(profil);
         return utilisateurs.save(u);
     }
+
+    public Utilisateur creerCompteAgent(Dto.CreationAgent d) {
+        if (d.role() != Role.AGENT_SUIVI && d.role() != Role.AGENT_PAIEMENT) {
+            throw new BusinessException("Le rôle doit être agent de suivi ou agent de paiement");
+        }
+        return creer(d.nom(), d.email(), d.motDePasse(), d.role(), null);
+    }
 }

@@ -19,4 +19,7 @@ public class Dto {
     public record Session(String token, Role role, String nom) {}
 
     public record ProfilForm(@NotNull Profil profil) {}
+
+    public record CreationAgent(@NotBlank String nom, @Email @NotBlank String email,
+                                @NotBlank @Size(min = 8) String motDePasse, @NotNull Role role) {}
 }
