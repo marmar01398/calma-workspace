@@ -37,7 +37,7 @@ class ReservationGroupeTest {
         salle.setId(1L);
         salle.setCapacite(8);
         when(utilisateurs.findByEmail("c@mail.com")).thenReturn(Optional.of(new Utilisateur()));
-        when(salles.findById(1L)).thenReturn(Optional.of(salle));
+        when(salles.findByIdForUpdate(1L)).thenReturn(Optional.of(salle));
     }
 
     @Test

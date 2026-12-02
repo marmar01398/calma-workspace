@@ -10,6 +10,7 @@ import com.calma.repository.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -38,7 +39,7 @@ class ReservationServiceTest {
         salle.setId(1L);
         salle.setCapacite(8);
         when(utilisateurs.findByEmail("c@mail.com")).thenReturn(Optional.of(client));
-        when(salles.findById(1L)).thenReturn(Optional.of(salle));
+        when(salles.findByIdForUpdate(1L)).thenReturn(Optional.of(salle));
     }
 
     @Test
@@ -57,14 +58,16 @@ class ReservationServiceTest {
     void refuseUnCreneauDejaPris() {
         clientEtSalleConnus();
         when(disponibilites.estLibre(1L, demain, dix, douze)).thenReturn(false);
-        assertThrows(BusinessException.class, () -> service.reserver("c@mail.com", formulaire(1L)));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.reserver("c@mail.com", formulaire(1L)));
+        assertEquals(HttpStatus.CONFLICT, e.getStatut());
+        assertTrue(e.getMessage().contains("autre créneau ou une autre salle"));
         verify(reservations, never()).save(any());
     }
 
     @Test
     void refuseUneSalleInconnue() {
         when(utilisateurs.findByEmail("c@mail.com")).thenReturn(Optional.of(client));
-        when(salles.findById(2L)).thenReturn(Optional.empty());
+        when(salles.findByIdForUpdate(2L)).thenReturn(Optional.empty());
         assertThrows(BusinessException.class, () -> service.reserver("c@mail.com", formulaire(2L)));
     }
 }
