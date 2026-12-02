@@ -8,4 +8,6 @@ public interface SalleRepository extends JpaRepository<Salle, Long> {
     boolean existsByNom(String nom);
 
     boolean existsByNomAndIdNot(String nom, Long id);
+
+    List<Salle> findByCapaciteGreaterThanEqual(int capacite);
 }
