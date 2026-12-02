@@ -13,4 +13,8 @@ public class Dto {
             return new UtilisateurVue(u.getId(), u.getNom(), u.getEmail(), u.getRole(), u.getProfil());
         }
     }
+
+    public record Connexion(@NotBlank String email, @NotBlank String motDePasse) {}
+
+    public record Session(String token, Role role, String nom) {}
 }

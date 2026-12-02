@@ -4,7 +4,9 @@ import com.calma.dto.Dto;
 import com.calma.exception.BusinessException;
 import com.calma.modele.*;
 import com.calma.repository.UtilisateurRepository;
+import com.calma.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 public class AuthService {
     private final UtilisateurRepository utilisateurs;
     private final PasswordEncoder encodeur;
+    private final JwtService jwt;
 
     public Utilisateur inscrireClient(Dto.Inscription d) {
         return creer(d.nom(), d.email(), d.motDePasse(), Role.CLIENT, d.profil());
@@ -30,5 +33,13 @@ public class AuthService {
         u.setRole(role);
         u.setProfil(profil);
         return utilisateurs.save(u);
+    }
+
+    public Dto.Session connecter(Dto.Connexion d) {
+        // même message pour un email inconnu et pour un mauvais mot de passe
+        Utilisateur u = utilisateurs.findByEmail(d.email().trim().toLowerCase())
+                .filter(x -> encodeur.matches(d.motDePasse(), x.getMotDePasse()))
+                .orElseThrow(() -> new BusinessException("Email ou mot de passe incorrect", HttpStatus.UNAUTHORIZED));
+        return new Dto.Session(jwt.generer(u.getEmail(), u.getRole().name()), u.getRole(), u.getNom());
     }
 }

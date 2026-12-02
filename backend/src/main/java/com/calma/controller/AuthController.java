@@ -19,4 +19,9 @@ public class AuthController {
     public Dto.UtilisateurVue inscription(@Valid @RequestBody Dto.Inscription d) {
         return Dto.UtilisateurVue.de(auth.inscrireClient(d));
     }
+
+    @PostMapping("/connexion")
+    public Dto.Session connexion(@Valid @RequestBody Dto.Connexion d) {
+        return auth.connecter(d);
+    }
 }
