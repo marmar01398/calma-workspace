@@ -11,4 +11,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     boolean existsBySalleIdAndStatutAndJourGreaterThanEqual(Long salleId, StatutReservation statut, LocalDate jour);
+
+    /** Identifiants des salles ayant une réservation confirmée qui chevauche le créneau. */
+    @Query("select r.salle.id from Reservation r where r.jour = :jour "
+            + "and r.statut = com.calma.modele.StatutReservation.CONFIRMEE "
+            + "and r.debut < :fin and r.fin > :debut")
+    List<Long> sallesOccupees(@Param("jour") LocalDate jour, @Param("debut") LocalTime debut, @Param("fin") LocalTime fin);
 }
