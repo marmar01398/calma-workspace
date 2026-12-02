@@ -25,10 +25,10 @@ public class ReservationService {
                 .orElseThrow(() -> new BusinessException("Utilisateur introuvable", HttpStatus.UNAUTHORIZED));
         Salle salle = salles.findById(f.salleId())
                 .orElseThrow(() -> new BusinessException("Salle introuvable", HttpStatus.NOT_FOUND));
-        if (f.type().groupe()) {
-            throw new BusinessException("Les réservations de groupe arrivent avec US4.2");
+        int nb = f.type().groupe() ? participants(f) : 1;
+        if (nb > salle.getCapacite()) {
+            throw new BusinessException("La salle est trop petite pour " + nb + " participants");
         }
-        int nb = 1;
         if (!disponibilites.estLibre(salle.getId(), f.jour(), f.debut(), f.fin())) {
             throw new BusinessException("Ce créneau est déjà réservé pour cette salle");
         }
@@ -46,5 +46,12 @@ public class ReservationService {
 
     public List<Reservation> listerParClient(String email) {
         return reservations.findByClientEmailOrderByJourDescDebutDesc(email);
+    }
+
+    private int participants(Dto.ReservationForm f) {
+        if (f.nbParticipants() == null || f.nbParticipants() < 2) {
+            throw new BusinessException("Indiquez le nombre de participants (au moins 2)");
+        }
+        return f.nbParticipants();
     }
 }
