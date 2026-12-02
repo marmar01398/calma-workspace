@@ -11,6 +11,7 @@ import { Session } from './session.service';
       <a routerLink="/" class="logo">Calma WorkSpace</a>
       <nav>
         @if (!s.token) { <a routerLink="/connexion">Connexion</a> <a routerLink="/inscription">Inscription</a> }
+        @if (s.role === 'GERANT') { <a routerLink="/agents">Agents</a> }
       </nav>
       @if (s.token) { <span>{{ s.nom }}</span> <button (click)="s.fermer()">Se déconnecter</button> }
     </header>
