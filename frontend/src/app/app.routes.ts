@@ -3,10 +3,12 @@ import { InscriptionComponent } from './inscription.component';
 import { ConnexionComponent } from './connexion.component';
 import { AccueilComponent } from './accueil.component';
 import { acces } from './guards';
+import { AgentsComponent } from './agents.component';
 
 export const routes: Routes = [
   { path: 'inscription', component: InscriptionComponent },
   { path: 'connexion', component: ConnexionComponent },
   { path: 'accueil', component: AccueilComponent, canActivate: [acces()] },
+  { path: 'agents', component: AgentsComponent, canActivate: [acces('GERANT')] },
   { path: '', pathMatch: 'full', redirectTo: 'accueil' },
 ];
