@@ -9,8 +9,8 @@ Projet Scrum du cours Méthodes agiles (D-IINFO, ISIMS Sfax).
 ## Lancer le projet
 Prérequis : JDK 17, Maven, Node.js 18+, PostgreSQL.
 
-1. Créer la base : `CREATE DATABASE calma;` (utilisateur et mot de passe : variables `DB_USER` et `DB_PASSWORD`, `postgres` par défaut)
-2. Back-end : `cd backend && mvn spring-boot:run` (http://localhost:8080)
+1. Créer la base : `CREATE DATABASE calma;` (utilisateur et mot de passe : variables `DB_USER` et `DB_PASSWORD`, `postgres` par défaut) // psql -U postgres -h localhost -p 5432 -d postgres
+2. Back-end : `cd backend && mvn spring-boot:run` (http://localhost:8080) // .\mvnw.cmd spring-boot:run
 3. Front-end : `cd frontend && npm install && npm start` (http://localhost:4200, les appels `/api` sont redirigés vers le back-end)
 4. Tests : `cd backend && mvn test`
 

@@ -23,14 +23,16 @@ public class ReservationService {
         disponibilites.verifierCreneau(f.jour(), f.debut(), f.fin());
         Utilisateur client = utilisateurs.findByEmail(email)
                 .orElseThrow(() -> new BusinessException("Utilisateur introuvable", HttpStatus.UNAUTHORIZED));
-        Salle salle = salles.findById(f.salleId())
+        Salle salle = salles.findByIdForUpdate(f.salleId())
                 .orElseThrow(() -> new BusinessException("Salle introuvable", HttpStatus.NOT_FOUND));
         int nb = f.type().groupe() ? participants(f) : 1;
         if (nb > salle.getCapacite()) {
             throw new BusinessException("La salle est trop petite pour " + nb + " participants");
         }
         if (!disponibilites.estLibre(salle.getId(), f.jour(), f.debut(), f.fin())) {
-            throw new BusinessException("Ce créneau est déjà réservé pour cette salle");
+            throw new BusinessException(
+                    "Ce créneau est déjà réservé pour cette salle. Choisissez un autre créneau ou une autre salle.",
+                    HttpStatus.CONFLICT);
         }
         Reservation r = new Reservation();
         r.setClient(client);

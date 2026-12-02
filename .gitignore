@@ -5,3 +5,5 @@ frontend/.angular/
 .idea/
 .vscode/
 *.log
+backend/.env
+backend/target/
