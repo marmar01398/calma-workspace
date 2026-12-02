@@ -47,4 +47,8 @@ public class DisponibiliteService {
                 .filter(s -> !occupees.contains(s.getId()))
                 .toList();
     }
+
+    public boolean estLibre(Long salleId, LocalDate jour, LocalTime debut, LocalTime fin) {
+        return !reservations.sallesOccupees(jour, debut, fin).contains(salleId);
+    }
 }

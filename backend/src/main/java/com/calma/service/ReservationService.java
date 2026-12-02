@@ -1,0 +1,50 @@
+package com.calma.service;
+
+import com.calma.dto.Dto;
+import com.calma.exception.BusinessException;
+import com.calma.modele.*;
+import com.calma.repository.*;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ReservationService {
+    private final ReservationRepository reservations;
+    private final SalleRepository salles;
+    private final UtilisateurRepository utilisateurs;
+    private final DisponibiliteService disponibilites;
+
+    @Transactional
+    public Reservation reserver(String email, Dto.ReservationForm f) {
+        disponibilites.verifierCreneau(f.jour(), f.debut(), f.fin());
+        Utilisateur client = utilisateurs.findByEmail(email)
+                .orElseThrow(() -> new BusinessException("Utilisateur introuvable", HttpStatus.UNAUTHORIZED));
+        Salle salle = salles.findById(f.salleId())
+                .orElseThrow(() -> new BusinessException("Salle introuvable", HttpStatus.NOT_FOUND));
+        if (f.type().groupe()) {
+            throw new BusinessException("Les réservations de groupe arrivent avec US4.2");
+        }
+        int nb = 1;
+        if (!disponibilites.estLibre(salle.getId(), f.jour(), f.debut(), f.fin())) {
+            throw new BusinessException("Ce créneau est déjà réservé pour cette salle");
+        }
+        Reservation r = new Reservation();
+        r.setClient(client);
+        r.setSalle(salle);
+        r.setJour(f.jour());
+        r.setDebut(f.debut());
+        r.setFin(f.fin());
+        r.setType(f.type());
+        r.setNbParticipants(nb);
+        r.setStatut(StatutReservation.CONFIRMEE);
+        return reservations.save(r);
+    }
+
+    public List<Reservation> listerParClient(String email) {
+        return reservations.findByClientEmailOrderByJourDescDebutDesc(email);
+    }
+}
