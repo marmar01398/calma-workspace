@@ -24,4 +24,9 @@ public class AuthController {
     public Dto.Session connexion(@Valid @RequestBody Dto.Connexion d) {
         return auth.connecter(d);
     }
+
+    @PutMapping("/profil")
+    public Dto.UtilisateurVue profil(Authentication a, @Valid @RequestBody Dto.ProfilForm d) {
+        return Dto.UtilisateurVue.de(auth.modifierProfil(a.getName(), d.profil()));
+    }
 }

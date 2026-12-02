@@ -17,4 +17,6 @@ public class Dto {
     public record Connexion(@NotBlank String email, @NotBlank String motDePasse) {}
 
     public record Session(String token, Role role, String nom) {}
+
+    public record ProfilForm(@NotNull Profil profil) {}
 }

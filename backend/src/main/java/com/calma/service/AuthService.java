@@ -42,4 +42,11 @@ public class AuthService {
                 .orElseThrow(() -> new BusinessException("Email ou mot de passe incorrect", HttpStatus.UNAUTHORIZED));
         return new Dto.Session(jwt.generer(u.getEmail(), u.getRole().name()), u.getRole(), u.getNom());
     }
+
+    public Utilisateur modifierProfil(String email, Profil profil) {
+        Utilisateur u = utilisateurs.findByEmail(email)
+                .orElseThrow(() -> new BusinessException("Utilisateur introuvable", HttpStatus.NOT_FOUND));
+        u.setProfil(profil);
+        return utilisateurs.save(u);
+    }
 }
