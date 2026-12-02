@@ -22,4 +22,6 @@ public class Dto {
 
     public record CreationAgent(@NotBlank String nom, @Email @NotBlank String email,
                                 @NotBlank @Size(min = 8) String motDePasse, @NotNull Role role) {}
+
+    public record SalleForm(@NotBlank String nom, @Positive int capacite, @NotNull Long typeId, String equipements) {}
 }

@@ -31,7 +31,7 @@ export class ConnexionComponent {
     this.http.post<any>('/api/auth/connexion', { email: this.email, motDePasse: this.motDePasse }).subscribe({
       next: (s) => {
         this.session.ouvrir(s);
-        this.router.navigate(['/accueil']);
+        this.router.navigate([s.role === 'GERANT' ? '/salles' : '/accueil']);
       },
       error: (e) => (this.erreur = e.error?.message ?? 'Erreur inattendue'),
     });
