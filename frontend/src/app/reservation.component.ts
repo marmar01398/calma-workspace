@@ -16,6 +16,10 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
           @for (t of types; track t.v) { <option [value]="t.v">{{ t.l }}</option> }
         </select>
       </label>
+      @if (groupe) {
+        <label>Nombre de participants
+          <input name="nb" type="number" min="2" [(ngModel)]="nbParticipants" required></label>
+      }
       <button>Confirmer la réservation</button>
     </form>
     @if (message) { <p class="ok">{{ message }} <a routerLink="/mes-reservations">Voir mes réservations</a></p> }
@@ -32,6 +36,8 @@ export class ReservationComponent {
   types = [
     { v: 'REVISION_PERSONNELLE', l: 'Révision personnelle' },
     { v: 'TACHE_PERSONNELLE', l: 'Tâche personnelle' },
+    { v: 'REUNION', l: 'Réunion' },
+    { v: 'FORMATION_GROUPE', l: 'Formation de groupe' },
   ];
   type = 'REVISION_PERSONNELLE';
   message = '';
@@ -39,10 +45,16 @@ export class ReservationComponent {
 
   reserver() {
     this.message = this.erreur = '';
-    const f = { salleId: Number(this.salleId), jour: this.jour, debut: this.debut, fin: this.fin, type: this.type };
+    const f = { salleId: Number(this.salleId), jour: this.jour, debut: this.debut, fin: this.fin, type: this.type, nbParticipants: this.groupe ? Number(this.nbParticipants) : null };
     this.http.post('/api/reservations', f).subscribe({
       next: () => (this.message = 'Réservation confirmée.'),
       error: (e) => (this.erreur = e.error?.message ?? 'Erreur inattendue'),
     });
+  }
+
+  nbParticipants = Math.max(2, Number(this.q['nb'] ?? 2));
+
+  get groupe() {
+    return this.type === 'REUNION' || this.type === 'FORMATION_GROUPE';
   }
 }
