@@ -12,6 +12,7 @@ import { Session } from './session.service';
       <nav>
         @if (!s.token) { <a routerLink="/connexion">Connexion</a> <a routerLink="/inscription">Inscription</a> }
         @if (s.role === 'GERANT') { <a routerLink="/salles">Salles</a> <a routerLink="/agents">Agents</a> }
+        @if (s.role === 'CLIENT') { <a routerLink="/recherche">Trouver une salle</a> }
       </nav>
       @if (s.token) { <span>{{ s.nom }}</span> <button (click)="s.fermer()">Se déconnecter</button> }
     </header>
