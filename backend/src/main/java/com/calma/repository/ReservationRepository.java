@@ -17,4 +17,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             + "and r.statut = com.calma.modele.StatutReservation.CONFIRMEE "
             + "and r.debut < :fin and r.fin > :debut")
     List<Long> sallesOccupees(@Param("jour") LocalDate jour, @Param("debut") LocalTime debut, @Param("fin") LocalTime fin);
+
+    List<Reservation> findByClientEmailOrderByJourDescDebutDesc(String email);
 }

@@ -24,4 +24,15 @@ public class Dto {
                                 @NotBlank @Size(min = 8) String motDePasse, @NotNull Role role) {}
 
     public record SalleForm(@NotBlank String nom, @Positive int capacite, @NotNull Long typeId, String equipements) {}
+
+    public record ReservationForm(@NotNull Long salleId, @NotNull LocalDate jour, @NotNull LocalTime debut,
+                                  @NotNull LocalTime fin, @NotNull TypeReservation type, Integer nbParticipants) {}
+
+    public record ReservationVue(Long id, String salle, LocalDate jour, LocalTime debut, LocalTime fin,
+                                 TypeReservation type, int nbParticipants, StatutReservation statut) {
+        public static ReservationVue de(Reservation r) {
+            return new ReservationVue(r.getId(), r.getSalle().getNom(), r.getJour(), r.getDebut(), r.getFin(),
+                    r.getType(), r.getNbParticipants(), r.getStatut());
+        }
+    }
 }
