@@ -4,11 +4,13 @@ import { ConnexionComponent } from './connexion.component';
 import { AccueilComponent } from './accueil.component';
 import { acces } from './guards';
 import { AgentsComponent } from './agents.component';
+import { SallesComponent } from './salles.component';
 
 export const routes: Routes = [
   { path: 'inscription', component: InscriptionComponent },
   { path: 'connexion', component: ConnexionComponent },
   { path: 'accueil', component: AccueilComponent, canActivate: [acces()] },
   { path: 'agents', component: AgentsComponent, canActivate: [acces('GERANT')] },
+  { path: 'salles', component: SallesComponent, canActivate: [acces('GERANT')] },
   { path: '', pathMatch: 'full', redirectTo: 'accueil' },
 ];
