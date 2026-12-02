@@ -38,7 +38,7 @@ class ReservationServiceTest {
         salle.setId(1L);
         salle.setCapacite(8);
         when(utilisateurs.findByEmail("c@mail.com")).thenReturn(Optional.of(client));
-        when(salles.findById(1L)).thenReturn(Optional.of(salle));
+        when(salles.findByIdForUpdate(1L)).thenReturn(Optional.of(salle));
     }
 
     @Test
@@ -64,7 +64,7 @@ class ReservationServiceTest {
     @Test
     void refuseUneSalleInconnue() {
         when(utilisateurs.findByEmail("c@mail.com")).thenReturn(Optional.of(client));
-        when(salles.findById(2L)).thenReturn(Optional.empty());
+        when(salles.findByIdForUpdate(2L)).thenReturn(Optional.empty());
         assertThrows(BusinessException.class, () -> service.reserver("c@mail.com", formulaire(2L)));
     }
 }

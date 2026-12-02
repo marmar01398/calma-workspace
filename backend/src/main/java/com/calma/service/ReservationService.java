@@ -23,7 +23,7 @@ public class ReservationService {
         disponibilites.verifierCreneau(f.jour(), f.debut(), f.fin());
         Utilisateur client = utilisateurs.findByEmail(email)
                 .orElseThrow(() -> new BusinessException("Utilisateur introuvable", HttpStatus.UNAUTHORIZED));
-        Salle salle = salles.findById(f.salleId())
+        Salle salle = salles.findByIdForUpdate(f.salleId())
                 .orElseThrow(() -> new BusinessException("Salle introuvable", HttpStatus.NOT_FOUND));
         int nb = f.type().groupe() ? participants(f) : 1;
         if (nb > salle.getCapacite()) {
