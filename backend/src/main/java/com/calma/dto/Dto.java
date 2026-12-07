@@ -3,6 +3,7 @@ package com.calma.dto;
 import com.calma.modele.*;
 import jakarta.validation.constraints.*;
 import java.time.*;
+import java.math.BigDecimal;
 
 public class Dto {
     public record Inscription(@NotBlank String nom, @Email @NotBlank String email,
@@ -37,4 +38,6 @@ public class Dto {
     }
 
     public record ReglesForm(@Positive int dureeMaxMinutes, @Positive int battementMinutes) {}
+
+    public record TarifsForm(@NotNull @Positive BigDecimal tarifHeure, @NotNull @Positive BigDecimal tarifJour) {}
 }

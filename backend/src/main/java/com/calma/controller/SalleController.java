@@ -46,4 +46,10 @@ public class SalleController {
     public void supprimer(@PathVariable Long id) {
         service.supprimer(id);
     }
+
+    @PutMapping("/types/{id}/tarifs")
+    @PreAuthorize("hasRole('GERANT')")
+    public TypeSalle modifierTarifs(@PathVariable Long id, @Valid @RequestBody Dto.TarifsForm f) {
+        return service.modifierTarifs(id, f);
+    }
 }
