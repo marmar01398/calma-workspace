@@ -8,6 +8,9 @@ const TOUS = ['CLIENT', 'GERANT', 'AGENT_SUIVI', 'AGENT_PAIEMENT'];
 /** Menu de la barre latérale : chaque rôle ne voit que ses pages. */
 const LIENS = [
   { roles: TOUS, chemin: '/accueil', libelle: 'Accueil' },
+  { roles: ['CLIENT'], chemin: '/recherche', libelle: 'Trouver une salle' },
+  { roles: ['CLIENT'], chemin: '/mes-reservations', libelle: 'Mes réservations' },
+  { roles: ['CLIENT'], chemin: '/profil', libelle: 'Mon profil' },
 ];
 
 @Component({
