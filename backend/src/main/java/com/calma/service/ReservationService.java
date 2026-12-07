@@ -31,7 +31,7 @@ public class ReservationService {
         }
         if (!disponibilites.estLibre(salle.getId(), f.jour(), f.debut(), f.fin())) {
             throw new BusinessException(
-                    "Ce créneau est déjà réservé pour cette salle. Choisissez un autre créneau ou une autre salle.",
+                    "Ce créneau est déjà réservé, ou trop proche d'une autre réservation, dans cette salle. Choisissez un autre créneau ou une autre salle.",
                     HttpStatus.CONFLICT);
         }
         Reservation r = new Reservation();

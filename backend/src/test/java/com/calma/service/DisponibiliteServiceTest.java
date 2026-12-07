@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class DisponibiliteServiceTest {
     @Mock SalleRepository salles;
     @Mock ReservationRepository reservations;
+    @Mock ReglesService regles;
     @InjectMocks DisponibiliteService service;
 
     private final LocalDate demain = LocalDate.now().plusDays(1);
@@ -50,6 +51,7 @@ class DisponibiliteServiceTest {
 
     @Test
     void neProposeQueLesSallesLibresEtAssezGrandes() {
+        when(regles.dureeMaxMinutes()).thenReturn(240);
         when(salles.findByCapaciteGreaterThanEqual(4)).thenReturn(List.of(salle(1), salle(2)));
         when(reservations.sallesOccupees(demain, dix, douze)).thenReturn(List.of(1L));
         List<Salle> resultat = service.rechercher(demain, dix, douze, 4);
@@ -59,8 +61,25 @@ class DisponibiliteServiceTest {
 
     @Test
     void renvoieUneListeVideQuandToutesLesSallesSontOccupees() {
+        when(regles.dureeMaxMinutes()).thenReturn(240);
         when(salles.findByCapaciteGreaterThanEqual(2)).thenReturn(List.of(salle(1)));
         when(reservations.sallesOccupees(demain, dix, douze)).thenReturn(List.of(1L));
+        assertTrue(service.rechercher(demain, dix, douze, 2).isEmpty());
+    }
+
+    @Test
+    void refuseUneReservationPlusLongueQueLaDureeMaximale() {
+        when(regles.dureeMaxMinutes()).thenReturn(240);
+        assertThrows(BusinessException.class,
+                () -> service.rechercher(demain, LocalTime.of(8, 0), LocalTime.of(14, 0), 2));
+    }
+
+    @Test
+    void ecarteUneSalleTropProcheDUneAutreReservation() {
+        when(regles.dureeMaxMinutes()).thenReturn(240);
+        when(regles.battementMinutes()).thenReturn(15);
+        when(salles.findByCapaciteGreaterThanEqual(2)).thenReturn(List.of(salle(1)));
+        when(reservations.sallesOccupees(demain, LocalTime.of(9, 45), LocalTime.of(12, 15))).thenReturn(List.of(1L));
         assertTrue(service.rechercher(demain, dix, douze, 2).isEmpty());
     }
 }
