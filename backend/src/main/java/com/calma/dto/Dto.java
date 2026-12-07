@@ -40,4 +40,25 @@ public class Dto {
     public record ReglesForm(@Positive int dureeMaxMinutes, @Positive int battementMinutes) {}
 
     public record TarifsForm(@NotNull @Positive BigDecimal tarifHeure, @NotNull @Positive BigDecimal tarifJour) {}
+
+    public record PaiementForm(@NotNull Long reservationId, @NotNull @Positive BigDecimal montant,
+                               @NotNull LocalDate datePaiement) {}
+
+    public record Recu(String numero, String client, String salle, LocalDate jour, LocalTime debut, LocalTime fin,
+                       BigDecimal montant, LocalDate datePaiement) {
+        public static Recu de(Paiement p) {
+            Reservation r = p.getReservation();
+            return new Recu(String.format("REC-%06d", p.getId()), r.getClient().getNom(), r.getSalle().getNom(),
+                    r.getJour(), r.getDebut(), r.getFin(), p.getMontant(), p.getDatePaiement());
+        }
+    }
+
+    public record ReservationAgentVue(Long id, String client, String salle, LocalDate jour, LocalTime debut,
+                                      LocalTime fin, TypeReservation type, int nbParticipants, BigDecimal prix,
+                                      boolean paye) {
+        public static ReservationAgentVue de(Reservation r, boolean paye) {
+            return new ReservationAgentVue(r.getId(), r.getClient().getNom(), r.getSalle().getNom(), r.getJour(),
+                    r.getDebut(), r.getFin(), r.getType(), r.getNbParticipants(), r.getPrix(), paye);
+        }
+    }
 }

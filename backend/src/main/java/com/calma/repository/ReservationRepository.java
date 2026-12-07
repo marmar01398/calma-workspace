@@ -19,4 +19,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Long> sallesOccupees(@Param("jour") LocalDate jour, @Param("debut") LocalTime debut, @Param("fin") LocalTime fin);
 
     List<Reservation> findByClientEmailOrderByJourDescDebutDesc(String email);
+
+    /** Réservations confirmées qui n'ont pas encore été payées, de la plus ancienne à la plus récente. */
+    @Query("select r from Reservation r where r.statut = com.calma.modele.StatutReservation.CONFIRMEE "
+            + "and not exists (select p from Paiement p where p.reservation = r) order by r.jour, r.debut")
+    List<Reservation> aEncaisser();
+
+    List<Reservation> findByJourAndStatutOrderByDebutAsc(LocalDate jour, StatutReservation statut);
 }
