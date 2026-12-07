@@ -35,4 +35,6 @@ public class Dto {
                     r.getType(), r.getNbParticipants(), r.getStatut());
         }
     }
+
+    public record ReglesForm(@Positive int dureeMaxMinutes, @Positive int battementMinutes) {}
 }
