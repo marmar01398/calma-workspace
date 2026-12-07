@@ -30,10 +30,10 @@ public class Dto {
                                   @NotNull LocalTime fin, @NotNull TypeReservation type, Integer nbParticipants) {}
 
     public record ReservationVue(Long id, String salle, LocalDate jour, LocalTime debut, LocalTime fin,
-                                 TypeReservation type, int nbParticipants, StatutReservation statut) {
+                                 TypeReservation type, int nbParticipants, StatutReservation statut, BigDecimal prix) {
         public static ReservationVue de(Reservation r) {
             return new ReservationVue(r.getId(), r.getSalle().getNom(), r.getJour(), r.getDebut(), r.getFin(),
-                    r.getType(), r.getNbParticipants(), r.getStatut());
+                    r.getType(), r.getNbParticipants(), r.getStatut(), r.getPrix());
         }
     }
 

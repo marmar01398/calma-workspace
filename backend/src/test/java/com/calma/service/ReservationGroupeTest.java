@@ -8,6 +8,7 @@ import com.calma.exception.BusinessException;
 import com.calma.modele.*;
 import com.calma.repository.*;
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ class ReservationGroupeTest {
     @Mock SalleRepository salles;
     @Mock UtilisateurRepository utilisateurs;
     @Mock DisponibiliteService disponibilites;
+    @Mock TarifService tarifs;
     @InjectMocks ReservationService service;
 
     private final LocalDate demain = LocalDate.now().plusDays(1);
@@ -45,6 +47,7 @@ class ReservationGroupeTest {
         clientEtSalleDeHuitPlaces();
         when(disponibilites.estLibre(1L, demain, dix, douze)).thenReturn(true);
         when(reservations.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(tarifs.calculer(any(), any(), any())).thenReturn(new TarifService.Prix(new BigDecimal("24"), 2, "HEURE"));
         Reservation r = service.reserver("c@mail.com", reunion(6));
         assertEquals(6, r.getNbParticipants());
         assertEquals(TypeReservation.REUNION, r.getType());
