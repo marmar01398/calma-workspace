@@ -2,6 +2,10 @@ package com.calma.controller;
 
 import com.calma.dto.Dto;
 import com.calma.service.ReservationService;
+import com.calma.service.TarifService;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import org.springframework.format.annotation.DateTimeFormat;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -27,5 +31,15 @@ public class ReservationController {
     @PreAuthorize("hasRole('CLIENT')")
     public List<Dto.ReservationVue> mesReservations(Authentication a) {
         return service.listerParClient(a.getName()).stream().map(Dto.ReservationVue::de).toList();
+    }
+
+    @GetMapping("/prix")
+    @PreAuthorize("hasRole('CLIENT')")
+    public TarifService.Prix prix(
+            @RequestParam Long salleId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate jour,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime debut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime fin) {
+        return service.previsualiser(salleId, jour, debut, fin);
     }
 }

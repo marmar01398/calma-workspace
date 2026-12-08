@@ -5,6 +5,7 @@ import com.calma.modele.Salle;
 import com.calma.repository.ReservationRepository;
 import com.calma.repository.SalleRepository;
 import java.time.LocalDate;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.HashSet;
@@ -22,6 +23,7 @@ public class DisponibiliteService {
 
     private final SalleRepository salles;
     private final ReservationRepository reservations;
+    private final ReglesService regles;
 
     /** Refuse un créneau incohérent, passé ou hors des heures d'ouverture. */
     public void verifierCreneau(LocalDate jour, LocalTime debut, LocalTime fin) {
@@ -34,6 +36,10 @@ public class DisponibiliteService {
         if (LocalDateTime.of(jour, debut).isBefore(LocalDateTime.now())) {
             throw new BusinessException("Le créneau demandé est déjà passé");
         }
+        int max = regles.dureeMaxMinutes();
+        if (Duration.between(debut, fin).toMinutes() > max) {
+            throw new BusinessException("Une réservation ne peut pas dépasser " + max + " minutes");
+        }
     }
 
     /** Salles libres pendant tout le créneau et assez grandes pour le nombre de personnes. */
@@ -42,13 +48,23 @@ public class DisponibiliteService {
             throw new BusinessException("Le nombre de personnes doit être au moins 1");
         }
         verifierCreneau(jour, debut, fin);
-        Set<Long> occupees = new HashSet<>(reservations.sallesOccupees(jour, debut, fin));
+        Set<Long> occupees = new HashSet<>(occupees(jour, debut, fin));
         return salles.findByCapaciteGreaterThanEqual(nbPersonnes).stream()
                 .filter(s -> !occupees.contains(s.getId()))
                 .toList();
     }
 
     public boolean estLibre(Long salleId, LocalDate jour, LocalTime debut, LocalTime fin) {
-        return !reservations.sallesOccupees(jour, debut, fin).contains(salleId);
+        return !occupees(jour, debut, fin).contains(salleId);
+    }
+
+    /** Salles occupées pendant le créneau élargi du temps à laisser avant et après chaque réservation. */
+    private List<Long> occupees(LocalDate jour, LocalTime debut, LocalTime fin) {
+        int battement = regles.battementMinutes();
+        LocalTime d = debut.minusMinutes(battement);
+        if (d.isAfter(debut)) d = LocalTime.MIN;
+        LocalTime f = fin.plusMinutes(battement);
+        if (f.isBefore(fin)) f = LocalTime.MAX;
+        return reservations.sallesOccupees(jour, d, f);
     }
 }

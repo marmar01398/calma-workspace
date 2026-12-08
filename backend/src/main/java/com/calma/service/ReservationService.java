@@ -5,6 +5,8 @@ import com.calma.exception.BusinessException;
 import com.calma.modele.*;
 import com.calma.repository.*;
 import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ public class ReservationService {
     private final SalleRepository salles;
     private final UtilisateurRepository utilisateurs;
     private final DisponibiliteService disponibilites;
+    private final TarifService tarifs;
 
     @Transactional
     public Reservation reserver(String email, Dto.ReservationForm f) {
@@ -31,7 +34,7 @@ public class ReservationService {
         }
         if (!disponibilites.estLibre(salle.getId(), f.jour(), f.debut(), f.fin())) {
             throw new BusinessException(
-                    "Ce créneau est déjà réservé pour cette salle. Choisissez un autre créneau ou une autre salle.",
+                    "Ce créneau est déjà réservé, ou trop proche d'une autre réservation, dans cette salle. Choisissez un autre créneau ou une autre salle.",
                     HttpStatus.CONFLICT);
         }
         Reservation r = new Reservation();
@@ -42,6 +45,7 @@ public class ReservationService {
         r.setFin(f.fin());
         r.setType(f.type());
         r.setNbParticipants(nb);
+        r.setPrix(tarifs.calculer(salle, f.debut(), f.fin()).montant());
         r.setStatut(StatutReservation.CONFIRMEE);
         return reservations.save(r);
     }
@@ -55,5 +59,13 @@ public class ReservationService {
             throw new BusinessException("Indiquez le nombre de participants (au moins 2)");
         }
         return f.nbParticipants();
+    }
+
+    /** Prix affiché avant la confirmation : le client peut encore renoncer. */
+    public TarifService.Prix previsualiser(Long salleId, LocalDate jour, LocalTime debut, LocalTime fin) {
+        disponibilites.verifierCreneau(jour, debut, fin);
+        Salle salle = salles.findById(salleId)
+                .orElseThrow(() -> new BusinessException("Salle introuvable", HttpStatus.NOT_FOUND));
+        return tarifs.calculer(salle, debut, fin);
     }
 }

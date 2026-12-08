@@ -2,6 +2,8 @@ package com.calma.exception;
 
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -21,5 +23,12 @@ public class GlobalExceptionHandler {
                 .map(f -> f.getField() + " : " + f.getDefaultMessage())
                 .collect(Collectors.joining(" ; "));
         return ResponseEntity.badRequest().body(Map.of("message", message));
+    }
+
+    /** Filet de sécurité : par exemple deux paiements enregistrés au même instant pour une réservation. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<Map<String, String>> conflit(DataIntegrityViolationException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", "Cette opération entre en conflit avec des données existantes"));
     }
 }
