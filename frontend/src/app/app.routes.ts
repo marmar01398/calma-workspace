@@ -7,6 +7,9 @@ import { RechercheComponent } from './recherche.component';
 import { ReservationComponent } from './reservation.component';
 import { MesReservationsComponent } from './mes-reservations.component';
 import { ProfilComponent } from './profil.component';
+import { ParametresComponent } from './parametres.component';
+import { SallesComponent } from './salles.component';
+import { AgentsComponent } from './agents.component';
 
 export const routes: Routes = [
   { path: 'connexion', component: ConnexionComponent },
@@ -16,6 +19,9 @@ export const routes: Routes = [
   { path: 'reserver', component: ReservationComponent, canActivate: [acces('CLIENT')] },
   { path: 'mes-reservations', component: MesReservationsComponent, canActivate: [acces('CLIENT')] },
   { path: 'profil', component: ProfilComponent, canActivate: [acces('CLIENT')] },
+  { path: 'parametres', component: ParametresComponent, canActivate: [acces('GERANT')] },
+  { path: 'salles', component: SallesComponent, canActivate: [acces('GERANT')] },
+  { path: 'agents', component: AgentsComponent, canActivate: [acces('GERANT')] },
   { path: '', pathMatch: 'full', redirectTo: 'accueil' },
   { path: '**', redirectTo: 'accueil' },
 ];

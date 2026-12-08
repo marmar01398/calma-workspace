@@ -11,6 +11,9 @@ const LIENS = [
   { roles: ['CLIENT'], chemin: '/recherche', libelle: 'Trouver une salle' },
   { roles: ['CLIENT'], chemin: '/mes-reservations', libelle: 'Mes réservations' },
   { roles: ['CLIENT'], chemin: '/profil', libelle: 'Mon profil' },
+  { roles: ['GERANT'], chemin: '/salles', libelle: 'Salles' },
+  { roles: ['GERANT'], chemin: '/parametres', libelle: 'Tarifs et règles' },
+  { roles: ['GERANT'], chemin: '/agents', libelle: 'Agents' },
 ];
 
 @Component({
