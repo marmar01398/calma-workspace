@@ -10,6 +10,8 @@ import { ProfilComponent } from './profil.component';
 import { ParametresComponent } from './parametres.component';
 import { SallesComponent } from './salles.component';
 import { AgentsComponent } from './agents.component';
+import { PlanningComponent } from './planning.component';
+import { PaiementsComponent } from './paiements.component';
 
 export const routes: Routes = [
   { path: 'connexion', component: ConnexionComponent },
@@ -22,6 +24,8 @@ export const routes: Routes = [
   { path: 'parametres', component: ParametresComponent, canActivate: [acces('GERANT')] },
   { path: 'salles', component: SallesComponent, canActivate: [acces('GERANT')] },
   { path: 'agents', component: AgentsComponent, canActivate: [acces('GERANT')] },
+  { path: 'planning', component: PlanningComponent, canActivate: [acces('AGENT_SUIVI', 'GERANT')] },
+  { path: 'paiements', component: PaiementsComponent, canActivate: [acces('AGENT_PAIEMENT', 'GERANT')] },
   { path: '', pathMatch: 'full', redirectTo: 'accueil' },
   { path: '**', redirectTo: 'accueil' },
 ];

@@ -14,6 +14,8 @@ const LIENS = [
   { roles: ['GERANT'], chemin: '/salles', libelle: 'Salles' },
   { roles: ['GERANT'], chemin: '/parametres', libelle: 'Tarifs et règles' },
   { roles: ['GERANT'], chemin: '/agents', libelle: 'Agents' },
+  { roles: ['GERANT', 'AGENT_SUIVI'], chemin: '/planning', libelle: 'Planning du jour' },
+  { roles: ['GERANT', 'AGENT_PAIEMENT'], chemin: '/paiements', libelle: 'Paiements' },
 ];
 
 @Component({
